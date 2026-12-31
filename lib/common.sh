@@ -242,6 +242,7 @@ pick_fastest_mirror() {
 # GitHub 代理候选池（仅在国内或直连失败时启用）
 GH_PROXY_LIST=(
   "https://ghfast.top/"
+  "https://v4.gh-proxy.org/"
   "https://gh-proxy.com/"
   "https://ghproxy.net/"
   "https://mirror.ghproxy.com/"
@@ -259,7 +260,7 @@ GH_PROXY_CHECKED="${GH_PROXY_CHECKED:-0}"
 gh_normalize_url() {
   local input="$1"
   case "$input" in
-    https://ghfast.top/*|https://gh-proxy.com/*|https://ghproxy.net/*|https://mirror.ghproxy.com/*)
+    https://ghfast.top/*|https://v4.gh-proxy.org/*|https://gh-proxy.com/*|https://ghproxy.net/*|https://mirror.ghproxy.com/*)
       printf '%s\n' "$input" ;;
     https://github.com/*/blob/*)
       printf '%s\n' "$input" | sed -E 's#^https://github\.com/([^/]+/[^/]+)/blob/(.+)$#https://raw.githubusercontent.com/\1/\2#' ;;
@@ -331,7 +332,7 @@ gh_fetch() {
 
   # 若已是代理前缀则直接下载
   case "$url" in
-    https://ghfast.top/*|https://gh-proxy.com/*|https://ghproxy.net/*|https://mirror.ghproxy.com/*)
+    https://ghfast.top/*|https://v4.gh-proxy.org/*|https://gh-proxy.com/*|https://ghproxy.net/*|https://mirror.ghproxy.com/*)
       if [[ -n "$out" ]]; then http_download "$url" "$out"; else http_get_text "$url" 8; fi
       return $?
       ;;

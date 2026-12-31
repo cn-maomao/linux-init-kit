@@ -6,7 +6,7 @@
 
 ```text
 linux-init-kit/
-├── init.sh                  # 精简主入口脚本（~85 行，支持交互勾选与参数化执行）
+├── init.sh                  # 单文件远端引导脚本（支持本地直跑与 curl | bash 按地区拉取模块）
 ├── lib/
 │   └── common.sh            # 公共库：系统探测、IP 地区判断、测速、GitHub 加速与直链规范化
 ├── modules/
@@ -22,6 +22,24 @@ linux-init-kit/
 ```
 
 ## 快速开始
+
+### 远端一键引导（无需先克隆仓库）
+
+`init.sh` 已支持单文件远端引导：自动识别服务器 IP 区域，国内优先走 GitHub 镜像池（`ghfast.top` / `v4.gh-proxy.org` / `gh-proxy.com` / `ghproxy.net` / `mirror.ghproxy.com`）并自动回退直连，海外优先直连并自动回退镜像，按需拉取所选模块到临时目录并在退出时自动清理。
+
+```bash
+# 海外服务器直连引导
+curl -fsSL https://raw.githubusercontent.com/cn-maomao/linux-init-kit/main/init.sh | bash
+
+# 国内服务器通过镜像引导（可附加参数，如仅装 ZRAM + Node.js + zhmon）
+curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/cn-maomao/linux-init-kit/main/init.sh | bash -s -- --only 2,4,6 -y
+
+# 指定分支或自定义仓库（Fork）
+curl -fsSL https://raw.githubusercontent.com/你的用户名/linux-init-kit/main/init.sh | \
+  LIK_REPO=你的用户名/linux-init-kit LIK_REF=main bash -s -- --all -y
+```
+
+### 本地克隆运行
 
 ```bash
 # 1) 交互式运行（开始前可自由勾选模块）
@@ -43,7 +61,7 @@ bash /www/linux-init-kit/init.sh --all --docker -y
 
 ## GitHub 文件直链快速读取
 
-`init.sh --gh` 或安装后的全局命令 `ghfetch` 会自动识别服务器 IP 区域：海外服务器直连，国内服务器自动测速并选择最快可用的 GitHub 镜像前缀（`ghfast.top` / `gh-proxy.com` / `ghproxy.net` / `mirror.ghproxy.com`），支持 `blob` URL 自动转 `raw` 直链以及 `owner/repo@branch:path` 简写。
+`init.sh --gh` 或安装后的全局命令 `ghfetch` 会自动识别服务器 IP 区域：海外服务器直连，国内服务器自动测速并选择最快可用的 GitHub 镜像前缀（`ghfast.top` / `v4.gh-proxy.org` / `gh-proxy.com` / `ghproxy.net` / `mirror.ghproxy.com`），支持 `blob` URL 自动转 `raw` 直链以及 `owner/repo@branch:path` 简写。
 
 ```bash
 # 读取文件内容到终端
